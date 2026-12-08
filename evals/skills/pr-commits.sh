@@ -52,6 +52,11 @@ has "$prf" 'Mode: manual branch gets one confirmation' \
 has "$prf" 'git pull --no-rebase' \
   || note 'step 5: a remote ahead of the branch stops with no way forward'
 
+# --dry-run promises nothing changes; the offers this skill now makes (a branch,
+# a commit, a pull) must be described under it, never run.
+has "$prf" 'switch nothing, commit nothing, pull nothing' \
+  || note 'dry-run: an offer of git switch -c or a commit can still run under --dry-run'
+
 # --- The old rule is gone everywhere it was stated ---------------------------
 
 has "$prf" 'Never commit on the developer' \

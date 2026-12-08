@@ -36,7 +36,8 @@ resolve it, and you pick. It never merges unless you ask it to, and never force-
   `**Repositories:**` line says the same; this is how you say it when there is no task file.
 - `--draft` — open it as a draft.
 - `--dry-run` — print the coherence verdict, the title and the body. Create nothing, update
-  nothing, push nothing.
+  nothing, push nothing — and switch nothing, commit nothing, pull nothing: every offer below,
+  a new branch included, is described as the command it would run, and none is run.
 
 ## Step 1 — Preflight
 
