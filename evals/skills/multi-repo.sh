@@ -93,6 +93,8 @@ grep '^argument-hint:' "$skills/pr/SKILL.md" | grep -qF -e '--with' \
 has "$prf" '- --with <path> —' || note 'pr: --with has no entry in Arguments'
 has "$prf" 'one pull request per repository' \
   || note 'pr: ships the current repository only'
+has "$prf" 'before step 5 pushes anything' \
+  || note 'pr: asks about the other repository only after this one is already pushed'
 has "$prf" 'Pairs with' || note 'pr: the partner pull requests do not name each other'
 has "$prf" 'Before every push there, git -C <path> branch --show-current' \
   || note 'pr: nothing checks the other checkout'"'"'s branch before a push the guard cannot stop'

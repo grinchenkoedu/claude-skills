@@ -148,6 +148,9 @@ commits and its files. Then ask, and wait:
 
 Never proceed past this point without an explicit answer.
 
+**When step 3 found other repositories, ask step 5b's question here**, beside the verdict —
+before step 5 pushes anything, so a no arrives while nothing has left the machine.
+
 ## Step 5 — Uncommitted work, and pushing
 
 **Uncommitted work is committed here, once it is sorted.** Every path the tree shows —
@@ -193,7 +196,7 @@ none.
 
 ## Step 5b — The other repositories
 
-When step 3 found any, **ask once** before touching them: "this change also touches `<repo>`
+Step 4 asked it, once, before anything was pushed: "this change also touches `<repo>`
 (`<n>` files, `<m>` uncommitted) — commit, push and open its pull request too?" On yes, step 5
 runs there as well, with `git -C <path>`: the same sort, the same commit, the same push. On no,
 this repository's pull request still opens, and its body says which part lives elsewhere and is
