@@ -40,8 +40,8 @@ a question asked into an empty room stops the run for nothing.
    it, and the build's long context is not re-read for it. The brief gives the absolute path of
    `review/SKILL.md` beside this skill's base directory; the range — `<base>...HEAD` in round 1,
    the fix commits since the previous round's HEAD after that — in every repository on its
-Repositories line, each against its own base; the task file's path; and that
-   nobody is watching, so it writes no report file. Nothing else — not what you think the
+   Repositories line, each against its own base; the task file's path; and that nobody is
+   watching, so it writes no report file. Nothing else — not what you think the
    commits do, nor what an earlier round found: a reviewer told what to expect checks that, and
    the fresh look is lost. It reviews the way `/gku:review` does: the plan's criteria first, the
    conventions, `reference/security-checklist.md`, and the two ways a build goes green without
