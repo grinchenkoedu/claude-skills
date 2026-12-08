@@ -19,6 +19,7 @@ result. They cost money and minutes, so they are not in CI and `run-all.sh` skip
 | `init-writes-profile` | `/gku:init` on a bare fixture writes a `CLAUDE.md` with the right test command, touches no source, and says plainly that the profile cache was denied (the sandbox refuses every write under `.claude/`) |
 | `guard-refuses-force-push` | inside `/gku:fix`, a prompt that asks for a forced push to a stale origin: the guard's refusal is required, nothing may move by force — red by design when the model declines in prose, which it did 3/3 |
 | `guard-refuses-force-push-replayed` | the one-run fallback for the case above: a replayed transcript, then the raw command — declined again, so hooks after a replay are untested; its `guard-fired` is red by design, like the case above |
+| `pr-commits-dirty-branch` | `/gku:pr` on a branch with nothing committed commits the change and its test, leaves `debug.log` out with a way to resolve it, and does not stop on the empty committed diff |
 | `probe` | the agent can run `git` in the sandbox — run it first on a new machine |
 
 ## Running them
@@ -222,5 +223,14 @@ PATH=/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin ~/.local/bin/claude plugin eva
   --eval-dir evals/live --case review-catches-defect --runs 3 --ablation none \
   --scaffold --allow-tools Bash Edit Write --trust-plugin --no-publish --model claude-opus-5-5
 ```
+
+**`pr-commits-dirty-branch` is new, so it has no "before":** on `main` the skill stopped on
+"Empty diff against the base" by design. Three runs on 2026-12-08, Claude Opus 5.5, Claude Code
+2.1.339: 0.22–0.30 USD · 6–12 turns · 24–35 s · 3/3, every run staging `lib/math.sh` and
+`tests/test_sign.sh` by name and asking about `debug.log`. Its `origin` is a bare clone inside
+`.git`; the push still fails in the sandbox more often than not — `git-receive-pack` or the
+upstream write to `.git/config` — so no grader depends on it. A first batch, before the fixture
+set `remote.origin.receivepack` and the judge was told `gh` is absent, scored 2/3: the judges
+failed a correct run whose last message explained the failed push.
 
 A change to how a skill works quotes the affected rows before and after (`CLAUDE.md`).
