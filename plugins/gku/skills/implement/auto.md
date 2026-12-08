@@ -99,9 +99,19 @@ you stop: from here on somebody is reading, and the run that was unattended is o
 
 One branch per coherent change, opened the way `/gku:pr` does — its coherence check, its body,
 its ban on a session link in the body, and one pull request per repository when the task file
-names others, opened and linked the way it says. An audit file's rounds are one branch each,
-so several runs of the cycle above produce several pull requests, and they have to be readable
-in order:
+names others, opened and linked the way it says.
+
+**Unattended, `/gku:pr`'s questions have fixed answers**, since nobody is there to give one:
+
+- the other repositories — a checkout on the task file's `**Repositories:**` line ships too; that
+  line is the yes;
+- what does not fit the change stays in the tree, never committed, each path listed under
+  `## Notes` with the resolution `/gku:pr` would have offered;
+- a remote ahead of the branch, the base branch, or a merged pull request — a stop, as
+  "When an autonomous run stops" says: nothing is pulled, switched or merged unattended.
+
+An audit file's rounds are one branch each, so several runs of the cycle above produce several
+pull requests, and they have to be readable in order:
 
 - each body names the task file and the steps it covers, and ticks the criteria it meets;
 - **a later branch is cut from the earlier one, and based on it** — branch from the previous

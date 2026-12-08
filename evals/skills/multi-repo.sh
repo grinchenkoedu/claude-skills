@@ -60,6 +60,8 @@ has "$autof" 'a repository outside this one that the task file'"'"'s Repositorie
 
 has "$autof" 'every repository on its Repositories line' \
   || note 'auto: the review brief leaves the other repository out'
+has "$autof" 'Unattended, /gku:pr'"'"'s questions have fixed answers' \
+  || note 'auto: inherits /gku:pr'"'"'s questions with nobody there to answer them'
 has "$autof" 'one pull request per repository' \
   || note 'auto: opens a pull request for this repository only'
 
