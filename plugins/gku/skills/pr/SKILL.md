@@ -1,7 +1,7 @@
 ---
 name: pr
 description: Open a pull request for the current branch, or update the one already linked to it — with a title and description written from the actual diff and the repository's own template. Checks first that the branch reads as one coherent change, and asks before opening a pull request that is really two. Commits the work that belongs to the change first, and proposes a fix for anything in the tree that does not — a leftover, a generated file, a secret. Never merges on its own.
-argument-hint: "[<title>] [--base <branch>] [--draft] [--dry-run]"
+argument-hint: "[<title>] [--base <branch>] [--with <path>] [--draft] [--dry-run]"
 user-invocable: true
 disable-model-invocation: true
 hooks:
@@ -32,6 +32,8 @@ resolve it, and you pick. It never merges unless you ask it to, and never force-
 - **nothing** — the current branch, against the profile's base branch.
 - **`<title>`** — use this as the pull request title instead of one written from the diff.
 - `--base <branch>` — target a different base.
+- `--with <path>` — another checkout this change spans; repeat it for more. The task file's
+  `**Repositories:**` line says the same; this is how you say it when there is no task file.
 - `--draft` — open it as a draft.
 - `--dry-run` — print the coherence verdict, the title and the body. Create nothing, update
   nothing, push nothing.
@@ -94,6 +96,12 @@ git log --oneline <base>..HEAD
 git diff --stat <base>...HEAD
 git diff --name-status <base>...HEAD
 ```
+
+**Other repositories.** The task file for this branch may carry a `**Repositories:**` line —
+`<absolute path> · <branch> · base <base>`, entries separated by `;` — that `/gku:implement`
+wrote when it edited another checkout; `--with <path>` names one by hand, its base taken from
+its profile, else `gh repo view --json defaultBranchRef`, else `main`. Read each the same way,
+with `git -C <path>`: they are one change, and step 4 judges them together.
 
 With work still in the tree, read `git status --porcelain` and `git diff` too: step 4 judges
 the change it would ship, and step 5 commits it. Read enough to describe the change honestly,
@@ -176,6 +184,19 @@ none.
 - **Never `--force`, never `--force-with-lease`, never `--amend`, never `--no-verify`.** A
   failing pre-push hook means the code needs fixing.
 
+## Step 5b — The other repositories
+
+When step 3 found any, **ask once** before touching them: "this change also touches `<repo>`
+(`<n>` files, `<m>` uncommitted) — commit, push and open its pull request too?" On yes, step 5
+runs there as well, with `git -C <path>`: the same sort, the same commit, the same push. On no,
+this repository's pull request still opens, and its body says which part lives elsewhere and is
+not proposed yet.
+
+**Never on that repository's base.** The guard refuses a push to `main`, `master` and this
+repository's base, and nothing else — the other repository's base is a branch the guard cannot
+see. A checkout sitting on its base gets the branch step 1 would offer, before anything is
+committed there.
+
 ## Step 6 — Write the description
 
 **Use the repository's own template if it has one** — `.github/pull_request_template.md`, or
@@ -232,6 +253,12 @@ line and say so in the report.
 gh pr create --base <base> --head <branch> --title "<title>" --body-file <path> [--draft]
 ```
 
+**Across repositories, one pull request per repository**, opened in dependency order — the one
+the others consume first: the library before its caller, the API before its client. Each body
+opens with the line that ties them, `Pairs with <owner/repo>#<n>`, and the later one with
+`Depends on <owner/repo>#<n>`; open the first, then write its number into the next. Step 4's
+verdict covers all of them, so it is not asked again per repository.
+
 **Update — and never overwrite a description somebody wrote by hand.** Compare the existing body
 with what this skill would produce:
 
@@ -252,7 +279,8 @@ in a browser. Say clearly that nothing was created.
 
 In chat, short:
 
-- the pull request URL, and whether it was **created** or **updated**;
+- the pull request URL, and whether it was **created** or **updated** — every one, across
+  repositories, **in merge order**, and that merging is the developer's;
 - `<base>` ← `<branch>`, the commit count, the files changed, draft or not;
 - the coherence verdict from step 4, including anything you were told to carry along anyway;
 - what the description claims about testing, so an unverified claim is visible here too;

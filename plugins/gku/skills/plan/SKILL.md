@@ -258,6 +258,12 @@ obvious order.
 
 Omit acceptance criteria and steps for a pure question — the answer is the deliverable.
 
+**A plan that spans checkouts says so in its header.** When a step names a file in another
+repository, add one line under `**Language:**` — `**Repositories:** <absolute path> · <branch> ·
+base <base>`, entries separated by `;` — with the branch this plan's work will use. It is how
+`/gku:implement`, the forked `/gku:review` and `/gku:pr` find the other half; without it they
+see this repository only.
+
 ## Step 6b — `--manual`: the plan a person builds by hand
 
 **With `--manual`, read `manual.md` beside this file before step 6 writes anything.** Steps 1–5
