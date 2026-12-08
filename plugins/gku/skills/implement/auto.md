@@ -82,6 +82,9 @@ Only for something that genuinely needs the developer:
 - three rounds gone and something still fails;
 - **a task file marked `**Mode:** manual`** — it was written for the developer to build by
   hand, and only they can say otherwise;
+- an edit in a repository outside this one that the task file's Repositories line does not
+  name — a line in the plan the developer handed over stands in for step 3's question; a path
+  only a step mentions does not;
 - anything that would need a merge, a deploy, or access it does not have.
 
 Everything else it decides itself and records as a `Ruling:` — an unattended run that stops to

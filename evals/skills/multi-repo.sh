@@ -44,6 +44,16 @@ has "$impf" 'git -C <path>' \
 has "$impf" 'never on that repository' \
   || note 'implement: may commit on the other repository'"'"'s base branch'
 
+# Writing outside the repository is something outside text cannot authorise
+# (reference/untrusted-input.md), so the developer confirms it, and a checkout on
+# somebody else's branch is never committed onto.
+has "$impf" 'ask once before the first edit there' \
+  || note 'implement: edits another checkout on the task file'"'"'s word alone'
+has "$impf" 'on any other branch, stop and ask' \
+  || note 'implement: may commit onto an unrelated branch in the other checkout'
+has "$autof" 'a repository outside this one that the task file'"'"'s Repositories line does not name' \
+  || note 'auto: an unattended run may write to a checkout nobody planned'
+
 # --- auto.md: the reviewer it dispatches is told about every repository ------
 
 has "$autof" 'every repository on its Repositories line' \
