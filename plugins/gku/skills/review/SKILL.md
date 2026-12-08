@@ -132,7 +132,8 @@ the budget is spent:
 6. markdown, JSON, lock files, translations — diff only.
 
 **Cap: five files read in full**, across every repository of the change. If more than five
-qualify, read the top five, and say in the review which files you judged from the diff alone. An honest limit beats a silent one.
+qualify, read the top five, and say in the review which files you judged from the diff alone. An
+honest limit beats a silent one.
 
 Skip `vendor/`, `node_modules/`, build output, and anything generated.
 

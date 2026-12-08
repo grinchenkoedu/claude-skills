@@ -103,9 +103,10 @@ wrote when it edited another checkout; `--with <path>` names one by hand, its ba
 its profile, else `gh repo view --json defaultBranchRef`, else `main`. Read each the same way,
 with `git -C <path>`: they are one change, and step 4 judges them together.
 
-With work still in the tree, read `git status --porcelain` and `git diff` too: step 4 judges
-the change it would ship, and step 5 commits it. Read enough to describe the change honestly,
-ranked the way `/gku:review` step 2 ranks it, with the same **cap of five files read in full**. Everything else is judged from the diff.
+With work still in the tree, read `git status --porcelain` and `git diff` too: step 4 judges the
+change it would ship, and step 5 commits it. Read enough to describe the change honestly, ranked
+the way `/gku:review` step 2 ranks it, with the same **cap of five files read in full**.
+Everything else is judged from the diff.
 
 **This skill does not review the code.** If `/gku:review` has not run against this branch in this
 conversation, say so in one line and offer it — an unreviewed pull request is the reviewer's
