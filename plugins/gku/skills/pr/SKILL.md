@@ -158,10 +158,12 @@ Never proceed past this point without an explicit answer.
   swap or settings file), build output the repository does not track, a change serving another
   task, or anything the credential pattern in `reference/security-checklist.md` flags.
 
-The skill **commits what belongs without asking** — one commit, its subject written from what
-the files do, in the run's language, with a `Ruling:` line for anything decided about the
-sort — then shows the files that went in and the commit's hash. Then **what does not fit, in one
-message**: each path with the resolution that suits it, and the developer picks —
+The skill **commits what belongs without asking**, every path staged by name — never `git add
+-A`, `git add .` or `git commit -a`, which would sweep in what the sort left out — in one
+commit, its subject written from what the files do, in the run's language, with a `Ruling:` line
+for anything decided about the sort — then shows the files that went in and the commit's hash.
+Then **what does not fit, in one message**: each path with the resolution that suits it, and the
+developer picks —
 
 - add it to `.gitignore` — generated files, editor files;
 - delete it — debug output, a scratch file;

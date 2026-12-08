@@ -41,6 +41,8 @@ has "$prf" 'commits what belongs without asking' \
   || note 'step 5: does not commit the work that belongs to the change'
 has "$prf" 'does not fit' \
   || note 'step 5: nothing sorts the tree before committing it'
+has "$prf" 'staged by name' \
+  || note 'step 5: nothing rules out git add -A, which sweeps in what the sort left out'
 has "$prf" 'A secret is never committed' \
   || note 'step 5: a secret could be committed on a yes'
 has "$prf" 'git stash push -u --' \
