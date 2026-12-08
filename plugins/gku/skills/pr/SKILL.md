@@ -257,8 +257,10 @@ gh pr create --base <base> --head <branch> --title "<title>" --body-file <path> 
 **Across repositories, one pull request per repository**, opened in dependency order — the one
 the others consume first: the library before its caller, the API before its client. Each body
 opens with the line that ties them, `Pairs with <owner/repo>#<n>`, and the later one with
-`Depends on <owner/repo>#<n>`; open the first, then write its number into the next. Step 4's
-verdict covers all of them, so it is not asked again per repository.
+`Depends on <owner/repo>#<n>`. Open the first, write its number into the next, then add the
+next one's number to the first with `gh pr edit` — the body this run just wrote, so editing it
+is not overwriting anyone's. Step 4's verdict covers all of them, so it is not asked again per
+repository.
 
 **Update — and never overwrite a description somebody wrote by hand.** Compare the existing body
 with what this skill would produce:
