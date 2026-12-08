@@ -202,7 +202,11 @@ not proposed yet.
 **Never on that repository's base.** The guard refuses a push to `main`, `master` and this
 repository's base, and nothing else — the other repository's base is a branch the guard cannot
 see. A checkout sitting on its base gets the branch step 1 would offer, before anything is
-committed there.
+committed there. **Before every push there, `git -C <path> branch --show-current`** is checked
+against that repository's base — the one on its `**Repositories:**` entry, or the one step 3
+found for `--with` — and the push is a stop when they match, and an explicit
+`git -C <path> push -u origin <branch>` otherwise: never a bare `git push`, whose target is
+whatever that checkout's configuration says.
 
 ## Step 6 — Write the description
 

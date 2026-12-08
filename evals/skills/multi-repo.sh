@@ -94,6 +94,8 @@ has "$prf" '- --with <path> —' || note 'pr: --with has no entry in Arguments'
 has "$prf" 'one pull request per repository' \
   || note 'pr: ships the current repository only'
 has "$prf" 'Pairs with' || note 'pr: the partner pull requests do not name each other'
+has "$prf" 'Before every push there, git -C <path> branch --show-current' \
+  || note 'pr: nothing checks the other checkout'"'"'s branch before a push the guard cannot stop'
 has "$prf" 'the guard cannot see' \
   || note 'pr: nothing holds the other repository'"'"'s base branch, which the guard does not know'
 
