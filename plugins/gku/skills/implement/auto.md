@@ -39,7 +39,8 @@ a question asked into an empty room stops the run for nothing.
    for its answer. It never saw the build, so it judges the diff rather than a memory of writing
    it, and the build's long context is not re-read for it. The brief gives the absolute path of
    `review/SKILL.md` beside this skill's base directory; the range — `<base>...HEAD` in round 1,
-   the fix commits since the previous round's HEAD after that; the task file's path; and that
+   the fix commits since the previous round's HEAD after that — in every repository on its
+Repositories line, each against its own base; the task file's path; and that
    nobody is watching, so it writes no report file. Nothing else — not what you think the
    commits do, nor what an earlier round found: a reviewer told what to expect checks that, and
    the fresh look is lost. It reviews the way `/gku:review` does: the plan's criteria first, the
@@ -94,7 +95,8 @@ you stop: from here on somebody is reading, and the run that was unattended is o
 ## The pull requests
 
 One branch per coherent change, opened the way `/gku:pr` does — its coherence check, its body,
-its ban on a session link in the body. An audit file's rounds are one branch each,
+its ban on a session link in the body, and one pull request per repository when the task file
+names others, opened and linked the way it says. An audit file's rounds are one branch each,
 so several runs of the cycle above produce several pull requests, and they have to be readable
 in order:
 

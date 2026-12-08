@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+# A change that spans repositories stays one change: run it from anywhere.
+#
+#   bash evals/skills/multi-repo.sh
+#
+# /gku:implement may edit a second checkout when the plan needs it. /gku:review
+# runs forked and never sees the conversation, so the only way it learns about
+# that checkout is a fact written down: the task file's `**Repositories:**`
+# line, or `--with <path>` when there is no task file. Five files have to agree
+# on that one line — plan writes it, implement writes and branches it, auto.md
+# briefs the reviewer with it, review reads it, pr ships it — and a contract
+# held in prose across five files drifts one edit at a time.
+#
+# Exits 0 when it holds, 1 otherwise.
+
+set -u
+
+root="$(cd "$(dirname "$0")/../.." && pwd)"
+skills="$root/plugins/gku/skills"
+for f in plan/SKILL.md implement/SKILL.md implement/auto.md review/SKILL.md pr/SKILL.md; do
+  [ -f "$skills/$f" ] || { printf 'no %s under %s\n' "$f" "$skills" >&2; exit 1; }
+done
+
+fails=0
+note() { printf 'FAIL  %s\n' "$1"; fails=$((fails + 1)); }
+flat() { tr '\n' ' ' < "$1" | tr -d '`*' | tr -s ' '; }
+planf="$(flat "$skills/plan/SKILL.md")"
+impf="$(flat "$skills/implement/SKILL.md")"
+autof="$(flat "$skills/implement/auto.md")"
+revf="$(flat "$skills/review/SKILL.md")"
+prf="$(flat "$skills/pr/SKILL.md")"
+has() { printf '%s' "$1" | grep -qF -e "$2"; }
+
+# --- The line itself: plan and implement write it ----------------------------
+
+has "$planf" 'Repositories: <absolute path> · <branch> · base <base>' \
+  || note 'plan: the template has no Repositories line for a plan that spans checkouts'
+has "$impf" 'Repositories: <absolute path> · <branch> · base <base>' \
+  || note 'implement: does not record another repository it edits'
+has "$impf" 'outside git rev-parse --show-toplevel' \
+  || note 'implement: nothing checks whether an edit lands outside this repository'
+has "$impf" 'git -C <path>' \
+  || note 'implement: commits in the other checkout are not made there'
+has "$impf" 'never on that repository' \
+  || note 'implement: may commit on the other repository'"'"'s base branch'
+
+# --- auto.md: the reviewer it dispatches is told about every repository ------
+
+has "$autof" 'every repository on its Repositories line' \
+  || note 'auto: the review brief leaves the other repository out'
+has "$autof" 'one pull request per repository' \
+  || note 'auto: opens a pull request for this repository only'
+
+# --- review: reads them all, judges them as one ------------------------------
+
+grep '^argument-hint:' "$skills/review/SKILL.md" | grep -qF -e '--with' \
+  || note 'review: --with is missing from argument-hint'
+has "$revf" '- --with <path> —' || note 'review: --with has no entry in Arguments'
+has "$revf" 'Repositories: line' \
+  || note 'review: never reads the task file'"'"'s Repositories line'
+has "$revf" 'only when every repository of the change is empty' \
+  || note 'review: says "No changes" while the other repository has them'
+has "$revf" 'the seam between repositories' \
+  || note 'review: does not read the contract one repository changes and the other consumes'
+
+# --- pr: asks once, then one linked pull request per repository --------------
+
+grep '^argument-hint:' "$skills/pr/SKILL.md" | grep -qF -e '--with' \
+  || note 'pr: --with is missing from argument-hint'
+has "$prf" '- --with <path> —' || note 'pr: --with has no entry in Arguments'
+has "$prf" 'one pull request per repository' \
+  || note 'pr: ships the current repository only'
+has "$prf" 'Pairs with' || note 'pr: the partner pull requests do not name each other'
+has "$prf" 'the guard cannot see' \
+  || note 'pr: nothing holds the other repository'"'"'s base branch, which the guard does not know'
+
+if [ "$fails" -eq 0 ]; then
+  printf 'multi-repo: written once, reviewed as one change, shipped as linked pull requests\n'
+else
+  printf 'multi-repo: %s problem(s)\n' "$fails" >&2
+fi
+exit $((fails > 0))
