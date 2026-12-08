@@ -67,7 +67,8 @@ grep -H '^\*\*Repositories:\*\*' .tasks/*.md 2>/dev/null | grep -F " · $(git br
 For each, the same two commands with `git -C <path>`, against that entry's own base — with
 `--with`, its profile's `baseBranch`, else
 `gh repo view "$(git -C <path> remote get-url origin)" --json defaultBranchRef` (named by its
-remote: a bare `gh repo view` answers for this repository), else `main` — plus its status. They are one change: one review, one list of findings, every path absolute.
+remote: a bare `gh repo view` answers for this repository), else `main` — plus its status.
+They are one change: one review, one list of findings, every path absolute.
 A path that is not a checkout, or sits on a different branch than the line says, is one line in
 the review, not a reason to drop the rest.
 
