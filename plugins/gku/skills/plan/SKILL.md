@@ -335,7 +335,9 @@ nothing is locked in.
 - **It is already solved** — a short plan pointing at the existing thing. Do not rewrite it.
 - **Nothing in this repository matches** — say so; it may belong in another repository. Name
   which, if you can tell.
-- **The request spans several repositories** — plan only this one's part and name the rest.
+- **The request spans several repositories** — plan every part that is checked out on this
+  machine, its steps naming their paths, and write the `**Repositories:**` line (step 6). A part
+  that is not checked out here is named, with who owns it, and left out of the steps.
 - **A brief contradicts the code** — the code is what runs. Ask which is right in step 5's
   round, with what the code actually does as the evidence, rather than planning around the
   contradiction or quietly picking a side.

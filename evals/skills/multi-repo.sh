@@ -35,6 +35,8 @@ has() { printf '%s' "$1" | grep -qF -e "$2"; }
 
 has "$planf" 'Repositories: <absolute path> · <branch> · base <base>' \
   || note 'plan: the template has no Repositories line for a plan that spans checkouts'
+has "$planf" 'plan only this one'"'"'s part and name the rest' \
+  && note 'plan: an edge case still says to plan one repository, against its own Repositories line'
 has "$impf" 'Repositories: <absolute path> · <branch> · base <base>' \
   || note 'implement: does not record another repository it edits'
 has "$impf" 'outside git rev-parse --show-toplevel' \
