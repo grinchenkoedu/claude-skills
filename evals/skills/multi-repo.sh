@@ -72,6 +72,8 @@ grep '^argument-hint:' "$skills/review/SKILL.md" | grep -qF -e '--with' \
 has "$revf" '- --with <path> —' || note 'review: --with has no entry in Arguments'
 has "$revf" 'Repositories: line' \
   || note 'review: never reads the task file'"'"'s Repositories line'
+has "$revf" 'grep -F " · $(git branch --show-current) · "' \
+  || note 'review: reads every task file'"'"'s Repositories line, not this branch'"'"'s'
 has "$revf" 'only when every repository of the change is empty' \
   || note 'review: says "No changes" while the other repository has them'
 has "$revf" 'the seam between repositories' \

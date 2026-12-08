@@ -57,11 +57,11 @@ the half you were about to commit.
 
 **A change can span repositories.** `/gku:implement` writes every other checkout it edited into
 the task file's `**Repositories:**` line — `<absolute path> · <branch> · base <base>`, entries
-separated by `;` — and `--with <path>` adds one by hand. Take the line from the task file whose
-branch matches this one:
+separated by `;` — and `--with <path>` adds one by hand. Take only the line naming this branch,
+with the task file it came from; another task's line names other checkouts:
 
 ```bash
-grep -h '^\*\*Repositories:\*\*' .tasks/*.md 2>/dev/null
+grep -H '^\*\*Repositories:\*\*' .tasks/*.md 2>/dev/null | grep -F " · $(git branch --show-current) · "
 ```
 
 For each, the same two commands with `git -C <path>`, against that entry's own base — with
