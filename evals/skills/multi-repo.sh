@@ -75,6 +75,17 @@ has "$revf" 'only when every repository of the change is empty' \
 has "$revf" 'the seam between repositories' \
   || note 'review: does not read the contract one repository changes and the other consumes'
 
+# gh reads the repository of the directory it runs in, so a bare gh repo view
+# answers this repository's default branch for the other checkout.
+for f in "$revf" "$prf"; do
+  has "$f" 'else gh repo view --json defaultBranchRef' \
+    && note 'review/pr: the base fallback asks gh about this repository, not the other checkout'
+done
+has "$revf" 'gh repo view "$(git -C <path> remote get-url origin)"' \
+  || note 'review: the base fallback does not name the other checkout'"'"'s remote'
+has "$prf" 'gh repo view "$(git -C <path> remote get-url origin)"' \
+  || note 'pr: the base fallback does not name the other checkout'"'"'s remote'
+
 # --- pr: asks once, then one linked pull request per repository --------------
 
 grep '^argument-hint:' "$skills/pr/SKILL.md" | grep -qF -e '--with' \

@@ -100,8 +100,10 @@ git diff --name-status <base>...HEAD
 **Other repositories.** The task file for this branch may carry a `**Repositories:**` line —
 `<absolute path> · <branch> · base <base>`, entries separated by `;` — that `/gku:implement`
 wrote when it edited another checkout; `--with <path>` names one by hand, its base taken from
-its profile, else `gh repo view --json defaultBranchRef`, else `main`. Read each the same way,
-with `git -C <path>`: they are one change, and step 4 judges them together.
+its profile, else `gh repo view "$(git -C <path> remote get-url origin)" --json defaultBranchRef`
+— named by its remote, since a bare `gh repo view` answers for this repository — else `main`.
+Read each the same way, with `git -C <path>`: they are one change, and step 4 judges them
+together.
 
 With work still in the tree, read `git status --porcelain` and `git diff` too: step 4 judges the
 change it would ship, and step 5 commits it. Read enough to describe the change honestly, ranked
