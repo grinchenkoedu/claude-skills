@@ -43,8 +43,8 @@ has "$prf" 'does not fit' \
   || note 'step 5: nothing sorts the tree before committing it'
 has "$prf" 'A secret is never committed' \
   || note 'step 5: a secret could be committed on a yes'
-has "$prf" 'git stash push --' \
-  || note 'step 5: a leftover gets no concrete resolution'
+has "$prf" 'git stash push -u --' \
+  || note 'step 5: the stash it offers cannot take an untracked file, which most leftovers are'
 has "$prf" 'Mode: manual branch gets one confirmation' \
   || note 'step 5: a hand-built branch is committed without asking'
 has "$prf" 'git pull --no-rebase' \

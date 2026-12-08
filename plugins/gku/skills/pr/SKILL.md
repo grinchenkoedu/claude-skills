@@ -165,7 +165,8 @@ message**: each path with the resolution that suits it, and the developer picks 
 
 - add it to `.gitignore` — generated files, editor files;
 - delete it — debug output, a scratch file;
-- `git stash push -- <path>` — work in progress that is not this change's;
+- `git stash push -u -- <path>` — work in progress that is not this change's; `-u`, or an
+  untracked file is refused;
 - a branch of its own — a finished change that belongs to another task;
 - or commit it after all, when the developer says it belongs.
 
