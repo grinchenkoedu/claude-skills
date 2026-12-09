@@ -18,14 +18,14 @@ model, and each there to keep your session's context short rather than to add wo
 `evals/live/` run the skills in real sessions, and `evals/live/README.md` says how to measure
 them on your own model and plan.
 
-**They do not have to write your code.** `/gku:plan --manual` produces a plan you build by
-hand — the shape of each change, the reason it is shaped that way, and the command that proves
-it — and the rest of the toolkit follows: `/gku:implement` asks before it would build such a
-plan, `/gku:review` and `/gku:verify` read what you typed exactly as they read anything else,
-and none of them ever commits for you. Use the agent as an **adviser and reviewer**, where that
-is what helps, and keep the keyboard: in a repository that does not accept generated code, on a
-change too delicate to hand over, or while you are learning a codebase and writing it yourself
-is the whole point.
+**They do not have to write your code.** `/gku:plan --manual` produces a plan you build by hand
+— the shape of each change, the reason it is shaped that way, and the command that proves it —
+and the rest of the toolkit follows: `/gku:implement` asks before it would build such a plan,
+`/gku:review` and `/gku:verify` read what you typed exactly as they read anything else, and
+`/gku:pr` asks before it commits what you left in the tree. Use the agent as an **adviser and
+reviewer**, where that is what helps, and keep the keyboard: in a repository that does not
+accept generated code, on a change too delicate to hand over, or while you are learning a
+codebase and writing it yourself is the whole point.
 
 MIT licensed.
 
@@ -63,8 +63,8 @@ which is exactly where mistakes come from.
 Six of them (`/gku:research`, `/gku:plan`, `/gku:audit`, `/gku:review`, `/gku:pr-review`,
 `/gku:verify`) never change your code at all.
 Three do (`/gku:implement`, `/gku:fix`, `/gku:pr-resolve`), and each tells you what it is about to
-do. `/gku:pr` changes nothing locally; it pushes commits you already made and opens the pull
-request.
+do. `/gku:pr` changes no code: it commits the work that belongs to the change, names anything
+left over with a way to resolve it, pushes, and opens the pull request.
 
 None of them takes instructions from what it reads. A comment on a pull request, a brief, a
 findings file, a test's output — these are evidence about the code, and a skill checks them
@@ -277,7 +277,7 @@ They follow the order of the work:
 | `/gku:implement` | Builds the plan, step by step, ticking off progress as it goes | **Yes** |
 | `/gku:review` | Checks your own changes before you push them | No |
 | `/gku:fix` | Investigates a symptom, or applies review findings — one commit each | **Yes** |
-| `/gku:pr` | Opens the pull request for this branch, or updates the existing one | No (pushes commits you made) |
+| `/gku:pr` | Opens the pull request for this branch, or updates the existing one | No (commits and pushes the change) |
 | `/gku:pr-review` | Reviews someone else's pull request properly | No |
 | `/gku:pr-resolve` | Works through the review comments on *your* pull request | **Yes** |
 | `/gku:verify` | Runs the tests and drives the real thing to prove it works | No |
@@ -545,7 +545,7 @@ than inventing a different one.
 be written by a person, and for learning your way around one. Same investigation, different
 file: each step names the file, the symbol, the shape to write and the code here to mirror,
 says *why* it is shaped that way, gives you the command that proves it — and ends by reminding
-you to commit that step yourself, because nothing in this mode commits for you.
+you to commit that step yourself, because nothing in this mode commits a step for you.
 
 It is also built to be picked up again. The file keeps your original request, every question
 and answer, a `## Progress` list you tick as each step lands, and a `## Resume prompt` to paste
@@ -579,6 +579,11 @@ land without it; a plan that turns out not to reach its goal comes back to you b
 is built differently; everything else is reported at the end and left alone. An implementation
 that wanders is one nobody can review.
 
+**A change that spans repositories stays one change.** When a step edits another checkout — a
+shared library, the client of an API this one changes — it gives that checkout the same branch,
+commits there, and writes it into the task file's `**Repositories:**` line, which is how
+`/gku:review` and `/gku:pr` find it.
+
 **`--auto` runs the whole cycle unattended** — build, have `gku:reviewer` review the diff in a
 fresh context, fix what that found,
 run the tests, and round again until nothing is left — then pushes the branch and opens the pull
@@ -604,6 +609,7 @@ watching, merging happens when you ask for it, and not a moment earlier.
 /gku:review --deep
 /gku:review --report
 /gku:review --manual
+/gku:review --with ../shared-lib
 ```
 
 **The one to use every day.** Run it before you push. It runs in a **fresh context**, on the
@@ -650,6 +656,10 @@ hands that sweep to `gku:scout` over the whole tree; it costs more, so use it wh
 touched shared code. A mistake the repository is likely to repeat gets a proposed line for
 `.gku/learned.md`, which `/gku:fix` records when it fixes the finding. `--manual` says the
 branch was built by hand, since the review cannot see you say so in the chat.
+
+**A change that spans repositories is reviewed as one.** The task file's `**Repositories:**` line,
+or `--with <path>`, names the other checkouts; each is diffed against its own base, and the
+contract between them — the route and its client, the library and its caller — is read first.
 
 It ends by naming the next command — `/gku:fix` when there is something to fix, `/gku:pr` when
 there is not. It never applies anything itself.
@@ -721,11 +731,21 @@ rather than quietly building something larger.
 /gku:pr "Keep same-named departments separate in the statistics export"
 /gku:pr --draft
 /gku:pr --dry-run
+/gku:pr --with ../shared-lib
 ```
 
-Opens the pull request for the current branch, or updates the one already linked to it. It
-pushes commits you have already made; it never commits for you, never merges unless you ask it
-to, and never force-pushes.
+Opens the pull request for the current branch, or updates the one already linked to it.
+**Work still in the tree is committed first** — the files that belong to the change, in one
+commit. A leftover, a generated file or another task's change is not: each is named with a way
+to resolve it — `.gitignore`, delete, `git stash`, a branch of its own — and you pick. A secret
+is never committed, and a branch you built by hand is shown its commit before it is made. Where
+something else is off — you are on the main branch, somebody pushed to yours, its pull request
+was already merged — it proposes the command that resolves it instead of only stopping. It
+never merges unless you ask it to, and never force-pushes.
+
+**A change across repositories gets one pull request per repository**, after one question:
+opened in the order they should merge, each naming the other, from the task file's
+`**Repositories:**` line or `--with <path>`.
 
 **The part worth having: it checks the branch reads as one pull request.** A branch carrying a
 feature *and* an unrelated bug fix *and* a formatting sweep is three reviews pretending to be

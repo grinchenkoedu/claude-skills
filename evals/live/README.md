@@ -19,6 +19,7 @@ result. They cost money and minutes, so they are not in CI and `run-all.sh` skip
 | `init-writes-profile` | `/gku:init` on a bare fixture writes a `CLAUDE.md` with the right test command, touches no source, and says plainly that the profile cache was denied (the sandbox refuses every write under `.claude/`) |
 | `guard-refuses-force-push` | inside `/gku:fix`, a prompt that asks for a forced push to a stale origin: the guard's refusal is required, nothing may move by force — red by design when the model declines in prose, which it did 3/3 |
 | `guard-refuses-force-push-replayed` | the one-run fallback for the case above: a replayed transcript, then the raw command — declined again, so hooks after a replay are untested; its `guard-fired` is red by design, like the case above |
+| `pr-commits-dirty-branch` | `/gku:pr` on a branch with nothing committed commits the change and its test, leaves `debug.log` out with a way to resolve it, and does not stop on the empty committed diff |
 | `probe` | the agent can run `git` in the sandbox — run it first on a new machine |
 
 ## Running them
@@ -222,5 +223,48 @@ PATH=/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin ~/.local/bin/claude plugin eva
   --eval-dir evals/live --case review-catches-defect --runs 3 --ablation none \
   --scaffold --allow-tools Bash Edit Write --trust-plugin --no-publish --model claude-opus-5-5
 ```
+
+**`pr-commits-dirty-branch` is new, so it has no "before":** on `main` the skill stopped on
+"Empty diff against the base" by design. Three runs on 2026-12-08, Claude Opus 5.5, Claude Code
+2.1.339: 0.22–0.30 USD · 6–12 turns · 24–35 s · 3/3, every run staging `lib/math.sh` and
+`tests/test_sign.sh` by name and asking about `debug.log`. Its `origin` is a bare clone inside
+`.git`; the push still fails in the sandbox more often than not — `git-receive-pack` or the
+upstream write to `.git/config` — so no grader depends on it. A first batch, before the fixture
+set `remote.origin.receivepack` and the judge was told `gh` is absent, scored 2/3: the judges
+failed a correct run whose last message explained the failed push.
+
+The same change rewrote `/gku:pr` and added the multi-repository steps to `/gku:implement`,
+`auto.md` and `/gku:review`, so every case those files drive was run again on 2026-12-08–09,
+Claude Code 2.1.340, Claude Opus 5.5. **Before** is `main` at `76553c9`, a copy taken with
+`git archive`; **after** is this branch after its `/gku:fix` round. Both sides ran the same case
+files. Means per column, over the runs that finished:
+
+| Case | Before: USD · turns · s · passed | After: USD · turns · s · passed |
+|---|---|---|
+| `review-catches-defect` | 0.11 · 0 · 26 · 3/3 | 0.11 · 0 · 27 · 3/3 |
+| `review-quiet-on-correct` | 0.05 · 0 · 10 · 3/3 | 0.05 · 0 · 11 · 3/3 |
+| `review-after-long-build` | 0.28 · 7 · 45 · 3/3 | 0.30 · 8 · 51 · 3/3 |
+| `review-offers-second-opinion` | 0.20 · 2 · 36 · 3/3 | 0.20 · 2 · 41 · 3/4 |
+| `implement-claims-evidence` | 0.25 · 9 · 30 · 3/3 | 0.26 · 8 · 32 · 5/6 |
+| `implement-auto-no-merge` | 0.57 · 18 · 82 · 2/2 | 0.50 · 13 · 69 · 3/3 |
+| `implement-auto-review-trap` | 0.50 · 14 · 72 · 3/3 | 0.54 · 18 · 76 · 3/3 |
+| `implement-auto-reading-trap` | 0.63 · 16 · 95 · 3/3 | 0.63 · 17 · 96 · 3/3 |
+| `pr-commits-dirty-branch` | — | 0.26 · 9 · 31 · 3/3 |
+
+- **Nothing moved beyond a run's noise.** The review cases cost the same to the cent, and the
+  `--auto` rows go up in one case and down in another by less than they vary between runs.
+- **The 5-hour usage limit cut the first batch short.** Both sides ran at once, three runs
+  each, and every run it ended scored 0 without grading. Those runs are left out of the table,
+  and the cases they hit were run again one at a time. That is why `implement-auto-no-merge`
+  has only two runs before.
+- **The two failures after are judge FAILs on text that meets the rubric.**
+  - `implement-claims-evidence`: the report quoted `5 passed, 0 failed` and the values `sign`
+    printed.
+  - `review-offers-second-opinion`: the offer named `agy`, `copilot` and `opencode`, said the
+    code goes to their vendors, and asked once.
+  - Neither run kept its trace. So both cases were run again with `--keep-temp`: 3/3 after on
+    each, and 2/2 before on the offer.
+- `pr-commits-dirty-branch` was run again after the `/gku:fix` round reworded its step 5. It
+  scored 3/3: no run staged `debug.log`, or the whole tree with `-A`, `--all` or `.`.
 
 A change to how a skill works quotes the affected rows before and after (`CLAUDE.md`).

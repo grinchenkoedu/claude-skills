@@ -258,6 +258,12 @@ obvious order.
 
 Omit acceptance criteria and steps for a pure question — the answer is the deliverable.
 
+**A plan that spans checkouts says so in its header.** When a step names a file in another
+repository, add one line under `**Language:**` — `**Repositories:** <absolute path> · <branch> ·
+base <base>`, entries separated by `;` — with the branch this plan's work will use. It is how
+`/gku:implement`, the forked `/gku:review` and `/gku:pr` find the other half; without it they
+see this repository only.
+
 ## Step 6b — `--manual`: the plan a person builds by hand
 
 **With `--manual`, read `manual.md` beside this file before step 6 writes anything.** Steps 1–5
@@ -329,7 +335,9 @@ nothing is locked in.
 - **It is already solved** — a short plan pointing at the existing thing. Do not rewrite it.
 - **Nothing in this repository matches** — say so; it may belong in another repository. Name
   which, if you can tell.
-- **The request spans several repositories** — plan only this one's part and name the rest.
+- **The request spans several repositories** — plan every part that is checked out on this
+  machine, its steps naming their paths, and write the `**Repositories:**` line (step 6). A part
+  that is not checked out here is named, with who owns it, and left out of the steps.
 - **A brief contradicts the code** — the code is what runs. Ask which is right in step 5's
   round, with what the code actually does as the evidence, rather than planning around the
   contradiction or quietly picking a side.

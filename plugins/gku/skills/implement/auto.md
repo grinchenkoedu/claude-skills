@@ -39,8 +39,9 @@ a question asked into an empty room stops the run for nothing.
    for its answer. It never saw the build, so it judges the diff rather than a memory of writing
    it, and the build's long context is not re-read for it. The brief gives the absolute path of
    `review/SKILL.md` beside this skill's base directory; the range — `<base>...HEAD` in round 1,
-   the fix commits since the previous round's HEAD after that; the task file's path; and that
-   nobody is watching, so it writes no report file. Nothing else — not what you think the
+   the fix commits since the previous round's HEAD after that — in every repository on its
+   Repositories line, each against its own base; the task file's path; and that nobody is
+   watching, so it writes no report file. Nothing else — not what you think the
    commits do, nor what an earlier round found: a reviewer told what to expect checks that, and
    the fresh look is lost. It reviews the way `/gku:review` does: the plan's criteria first, the
    conventions, `reference/security-checklist.md`, and the two ways a build goes green without
@@ -81,6 +82,9 @@ Only for something that genuinely needs the developer:
 - three rounds gone and something still fails;
 - **a task file marked `**Mode:** manual`** — it was written for the developer to build by
   hand, and only they can say otherwise;
+- an edit in a repository outside this one that the task file's Repositories line does not
+  name — a line in the plan the developer handed over stands in for step 3's question; a path
+  only a step mentions does not;
 - anything that would need a merge, a deploy, or access it does not have.
 
 Everything else it decides itself and records as a `Ruling:` — an unattended run that stops to
@@ -94,9 +98,20 @@ you stop: from here on somebody is reading, and the run that was unattended is o
 ## The pull requests
 
 One branch per coherent change, opened the way `/gku:pr` does — its coherence check, its body,
-its ban on a session link in the body. An audit file's rounds are one branch each,
-so several runs of the cycle above produce several pull requests, and they have to be readable
-in order:
+its ban on a session link in the body, and one pull request per repository when the task file
+names others, opened and linked the way it says.
+
+**Unattended, `/gku:pr`'s questions have fixed answers**, since nobody is there to give one:
+
+- the other repositories — a checkout on the task file's `**Repositories:**` line ships too; that
+  line is the yes;
+- what does not fit the change stays in the tree, never committed, each path listed under
+  `## Notes` with the resolution `/gku:pr` would have offered;
+- a remote ahead of the branch, the base branch, or a merged pull request — a stop, as
+  "When an autonomous run stops" says: nothing is pulled, switched or merged unattended.
+
+An audit file's rounds are one branch each, so several runs of the cycle above produce several
+pull requests, and they have to be readable in order:
 
 - each body names the task file and the steps it covers, and ticks the criteria it meets;
 - **a later branch is cut from the earlier one, and based on it** — branch from the previous

@@ -34,6 +34,8 @@ for doc in README.md README.uk.md; do
     'Modify: path:lines' \
     '\-\-auto' \
     '\-\-manual' \
+    '\-\-with' \
+    'Repositories:' \
     'reference/language.md' \
     'evals/run-all.sh' \
     'evals/live/README.md' \

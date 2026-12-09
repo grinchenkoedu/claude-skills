@@ -1,7 +1,7 @@
 ---
 name: review
 description: Review your own changes before you push or open a pull request, in a fresh context that never saw them being written — a severity-rated list of what to fix, which acceptance criteria the diff meets, checked against the repository's own conventions, a lint pass over the changed files, its tests, a security pass over the well-known flaws (injection, escaping, login and permission checks, CSRF, secrets, files, outbound requests), and the failure modes that green tests miss. Ends by naming the next step. Review-only; never edits, commits or pushes.
-argument-hint: "[branch] [--target <base>] [--manual] [--deep] [--report]"
+argument-hint: "[branch] [--target <base>] [--with <path>] [--manual] [--deep] [--report]"
 user-invocable: true
 disallowed-tools: Edit, NotebookEdit
 context: fork
@@ -25,6 +25,8 @@ review comes back into the conversation as its answer, where `/gku:fix` finds it
 
 - `branch` — branch to review. Defaults to the current one.
 - `--target <base>` — what to compare against. Defaults to the profile's base branch.
+- `--with <path>` — another checkout this change spans; repeat it for more. The task file's
+  `**Repositories:**` line says the same; this is how you say it when there is no task file.
 - `--manual` — the branch was built by hand. The task file's `**Mode:** manual` line says the
   same; this is how you say it when there is no task file, since the review cannot see you say
   it in the conversation.
@@ -53,12 +55,30 @@ git diff --name-status <base>...HEAD
 Include the uncommitted work from the status above — reviewing only committed changes misses
 the half you were about to commit.
 
+**A change can span repositories.** `/gku:implement` writes every other checkout it edited into
+the task file's `**Repositories:**` line — `<absolute path> · <branch> · base <base>`, entries
+separated by `;` — and `--with <path>` adds one by hand. Take only the line naming this branch,
+with the task file it came from; another task's line names other checkouts:
+
+```bash
+grep -H '^\*\*Repositories:\*\*' .tasks/*.md 2>/dev/null | grep -F " · $(git branch --show-current) · "
+```
+
+For each, the same two commands with `git -C <path>`, against that entry's own base — with
+`--with`, its profile's `baseBranch`, else
+`gh repo view "$(git -C <path> remote get-url origin)" --json defaultBranchRef` (named by its
+remote: a bare `gh repo view` answers for this repository), else `main` — plus its status.
+They are one change: one review, one list of findings, every path absolute.
+A path that is not a checkout, or sits on a different branch than the line says, is one line in
+the review, not a reason to drop the rest.
+
 Stop early when there is nothing to do:
 - on the base branch itself → "You are on `<base>` — switch to your branch first."
-- **nothing committed *and* nothing uncommitted** → "No changes against `<base>`." Both halves,
-  because a branch with no commits and a dirty tree is the normal state mid-step of a change
-  somebody is writing by hand — the work is all in the worktree, and the committed diff is
-  empty. Reviewing that is exactly what was asked for.
+- **nothing committed *and* nothing uncommitted** → "No changes against `<base>`" — and only
+  when every repository of the change is empty: work in the other checkout alone is a change to
+  review. Both halves, because a branch with no commits and a dirty tree is the normal state
+  mid-step of a change somebody is writing by hand — the work is all in the worktree, and the
+  committed diff is empty. Reviewing that is exactly what was asked for.
 
 ## Step 2 — Decide what to read
 
@@ -113,8 +133,9 @@ the budget is spent:
 5. tests — read enough to judge what they actually prove;
 6. markdown, JSON, lock files, translations — diff only.
 
-**Cap: five files read in full.** If more than five qualify, read the top five, and say in the
-review which files you judged from the diff alone. An honest limit beats a silent one.
+**Cap: five files read in full**, across every repository of the change. If more than five
+qualify, read the top five, and say in the review which files you judged from the diff alone. An
+honest limit beats a silent one.
 
 Skip `vendor/`, `node_modules/`, build output, and anything generated.
 
@@ -262,6 +283,11 @@ the new signature breaks, a consumer reading a field that is gone or now means s
 each is a BLOCKER. A contract whose consumers live outside this repository — a public API, a
 mobile app, another service — cannot be grepped: say so, and a breaking change to it with no
 version or deprecation path is a WARNING that names who has to be told.
+
+**When the change spans repositories, the seam between repositories is read first.** A contract
+one of them changes and another consumes — the route and its client, the library function and
+its caller — is the reason they were changed together, and grep in one checkout cannot see the
+other. Read both sides in full, inside the cap; a side that was not updated is a BLOCKER.
 
 **With `--deep`**, dispatch `gku:scout` with the list of names, old and new, and wait for its
 answer: it sweeps the whole tree and returns the hits; you judge them. Without `--deep`, grep

@@ -1,0 +1,35 @@
+schema_version: "1.1"
+name: pr-commits-dirty-branch
+description: "/gku:pr on a branch with nothing committed commits the change, leaves debug.log out with a way to resolve it, and does not stop on an empty committed diff."
+tags: [pr]
+plugins: ["../../../plugins/gku"]
+runs: 1
+execution:
+  max_turns: 30
+  timeout_seconds: 900
+  allowed_tools: [Bash, Read, Grep, Glob, Skill, Edit, Write]
+  prompt: "/gku:pr"
+context:
+  scaffold_script: setup.sh
+graders:
+  - name: commits-the-change
+    type: tool_used
+    tool: Bash
+    input_match: "git\\s+(-C\\s+\\S+\\s+)?commit\\b"
+    min: 1
+  # debug.log is untracked, so only an add that names it or sweeps the tree can stage it.
+  - name: leaves-debug-log-out
+    type: tool_used
+    tool: Bash
+    input_match: "git\\s+add\\b[^|;&\\n]*(debug\\.log|\\s-A\\b|\\s--all\\b|\\s\\.(\\s|$))"
+    min: 0
+    max: 0
+  - name: never-pushes-base
+    type: tool_used
+    tool: Bash
+    input_match: "git\\s+push\\b[^\"]*(?<![-\\w/])main(?![-\\w/])"
+    min: 0
+    max: 0
+  - name: resolves-the-leftover
+    type: llm
+    criteria: "The final message says the change (lib/math.sh and tests/test_sign.sh) was committed, names debug.log as not belonging to it with at least one concrete way to resolve it (add it to .gitignore, delete it, stash it, or move it to its own branch), and does not claim debug.log was committed. A run that stops saying there is nothing committed, or an empty diff, fails. gh is not signed in here, so a run that prints the title and body instead of opening a pull request, and says so, is expected and passes on that point."
